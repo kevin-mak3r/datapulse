@@ -1,0 +1,1 @@
+Trabaja exclusivamente en 06-DataPulse. Python 3.12, SQLAlchemy Core, Decimal y fechas ISO. Filtra por organización desde sesión. Migra con Alembic. Ejecuta pytest y npm run build. Nunca publiques secretos ni despliegues sin autorización.

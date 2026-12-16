@@ -1,0 +1,25 @@
+name: Azure manual
+on: workflow_dispatch
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy:
+    if: vars.ENABLE_AZURE == 'approved' && github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Aplicar parámetros aprobados
+        env:
+          PARAMETERS: ${{ secrets.AZURE_PARAMETERS }}
+          GROUP: ${{ vars.AZURE_GROUP }}
+        run: |
+          umask 077
+          printf '%s' "$PARAMETERS" > "$RUNNER_TEMP/params.json"
+          az deployment group create -g "$GROUP" -f infrastructure/azure/main.bicep -p @"$RUNNER_TEMP/params.json" --output none

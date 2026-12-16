@@ -1,0 +1,7 @@
+# Decisiones y límites
+
+Separamos backend y frontend. En backend, main.py agrupa rutas y dependencias, db.py centraliza conexiones, schema_v1.py conserva metadatos de migración, worker.py procesa archivos y analytics_service.py integra consultas y exportaciones. Se evitó duplicar SQL en repositorios de paso. Divide el router por dominio a medida que aumente la API.
+
+La unidad de importación inicial es un ticket con un producto. El modelo admite varios ítems, pero el importador rechaza referencias repetidas. Los catálogos se crean durante la confirmación. El histórico sigue los nombres y categorías actuales. El panel ordena productos por unidades y demás dimensiones por ingreso. Las incidencias reflejan todo el historial de la organización. Un período incompleto puede distorsionar comparaciones.
+
+El pronóstico usa media de tres meses y validación de origen móvil. Cada uno de los tres meses de control se estima con los tres anteriores. El MAE es el promedio del valor absoluto de los errores. Siete meses consecutivos son el mínimo adoptado. Faltan intervalos de confianza y ajuste estacional.

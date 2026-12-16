@@ -1,0 +1,7 @@
+referencia,fecha,sucursal,categoria,producto,vendedor,cliente,cantidad,precio
+EX-1,2026-12-01,Lima,Audio,Micrófono,Sofía,Cliente A,2,125.50
+EX-2,2026-12-02,Cusco,Video,Trípode,Martín,Cliente B,1,99.90
+EX-3,2026-02-31,Lima,Audio,Micrófono,Sofía,Cliente A,2,125.50
+EX-4,2026-12-02,Cusco,Video,Trípode,Martín,Cliente B,1,-5
+EX-1,2026-12-01,Lima,Audio,Micrófono,Sofía,Cliente A,2,125.50
+EX-2,2026-12-02,Cusco,Video,Trípode,Martín,Cliente B,1,99.90
