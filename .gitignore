@@ -24,3 +24,11 @@ bin/
 obj/
 *.tfstate*
 *.tfvars
+
+# Estado local, credenciales y respaldos
+PROJECT_STATUS.md
+docs/ENVIRONMENT_REPORT.md
+*.dump
+*.sql.gz
+*.tar.gz
+*.dpapi
