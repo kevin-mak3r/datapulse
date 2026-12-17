@@ -1,5 +1,5 @@
 "use client";
-import { useState, FormEvent } from "react";
+import { useEffect, useRef, useState, FormEvent } from "react";
 import {
   QueryClient,
   QueryClientProvider,
@@ -49,9 +49,7 @@ import {
   UserRound,
 } from "lucide-react";
 const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8066/api";
-const client = new QueryClient({
-  defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
-});
+
 type Row = Record<string, any>;
 const names: Record<string, string> = {
   home: "Resumen",
@@ -98,6 +96,12 @@ const money = (v: number) =>
   new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN" }).format(
     v,
   );
+class ApiError extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message);
+  }
+}
+
 async function request(path: string, data?: unknown, method?: string) {
   const res = await fetch(api + path, {
     method: method || (data !== undefined ? "POST" : "GET"),
@@ -106,14 +110,18 @@ async function request(path: string, data?: unknown, method?: string) {
       data instanceof FormData ? {} : { "Content-Type": "application/json" },
     body: data instanceof FormData ? data : JSON.stringify(data),
   });
-  const x = await res.json();
-  if (!res.ok)
-    throw Error(
-      typeof x.detail === "string"
-        ? x.detail
-        : "Verifica los campos ingresados",
+  if (!res.ok) {
+    const payload = await res.json().catch(() => null);
+    throw new ApiError(
+      res.status,
+      typeof payload?.detail === "string"
+        ? payload.detail
+        : res.status >= 500
+          ? "No pudimos conectar con DataPulse. Intenta más tarde."
+          : "Verifica los campos ingresados",
     );
-  return x;
+  }
+  return res.json();
 }
 function useData(
   path: string,
@@ -136,6 +144,7 @@ function Brand() {
   );
 }
 function Entry({ error }: { error: string }) {
+  const client = useQueryClient();
   const [mode, set] = useState(""),
     [msg, notice] = useState("");
   const {
@@ -207,7 +216,7 @@ function Entry({ error }: { error: string }) {
             </button>
           </form>
         )}
-        <p role="alert">{msg || error}</p>
+        {(msg || error) && <p role="alert">{msg || error}</p>}
       </section>
       <div className="art" aria-hidden>
         <svg viewBox="0 0 560 420">
@@ -246,12 +255,12 @@ function Table({
   rows: React.ReactNode[][];
 }) {
   return (
-    <div className="scroll">
+    <div className="scroll" role="region" aria-label={"Tabla de " + heads[0]} tabIndex={0}>
       <table>
         <thead>
           <tr>
             {heads.map((h) => (
-              <th key={h}>{h}</th>
+              <th key={h} scope="col">{h}</th>
             ))}
           </tr>
         </thead>
@@ -284,6 +293,21 @@ function Panel() {
     [entry, edit] = useState<Row>({}),
     [prediction, predict] = useState<Row>(),
     [busy, wait] = useState(false);
+  const menu = useRef<HTMLButtonElement>(null);
+  const sidebar = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    sidebar.current?.querySelector("button")?.focus();
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        toggle(false);
+        menu.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [open]);
   const query = new URLSearchParams(filters).toString();
   const metrics = useData(
       "/metrics?" + query,
@@ -331,7 +355,9 @@ function Panel() {
     return (
       <Entry
         error={
-          me.error?.message === "Inicia sesión" ? "" : me.error?.message || ""
+          me.error instanceof ApiError && me.error.status === 401
+            ? ""
+            : me.error?.message || ""
         }
       />
     );
@@ -363,7 +389,7 @@ function Panel() {
   )?.error;
   return (
     <div className="shell">
-      <aside className={open ? "show" : ""}>
+      <aside id="sidebar" ref={sidebar} aria-label="Navegación principal" className={open ? "show" : ""}>
         <Brand />
         {Object.keys(names)
           .slice(0, 13)
@@ -378,7 +404,7 @@ function Panel() {
                 )}
                 {(admin || !["team", "settings"].includes(k)) && (
                   <button
-                    className={tab === k ? "active" : ""}
+                    className={tab === k ? "active" : ""} aria-current={tab === k ? "page" : undefined}
                     onClick={() => nav(k)}
                   >
                     <I />
@@ -405,7 +431,10 @@ function Panel() {
         <header>
           <button
             className="mobile"
+            ref={menu}
             aria-label="Menú"
+            aria-expanded={open}
+            aria-controls="sidebar"
             onClick={() => toggle(!open)}
           >
             {open ? <X /> : <Menu />}
@@ -413,7 +442,7 @@ function Panel() {
           <span>{u.name}</span>
           <ChevronRight />
           {names[tab]}
-          <button className="avatar" onClick={() => nav("profile")}>
+          <button aria-label={"Perfil de " + u.email} className="avatar" onClick={() => nav("profile")}>
             {u.email.slice(0, 2).toUpperCase()}
           </button>
         </header>
@@ -731,7 +760,7 @@ function Panel() {
                   }}
                 >
                   <input
-                    placeholder="Nombre"
+                    aria-label="Nombre" placeholder="Nombre"
                     required
                     value={entry.name || ""}
                     onChange={(e) => edit({ ...entry, name: e.target.value })}
@@ -739,7 +768,7 @@ function Panel() {
                   {tab === "products" && (
                     <select
                       required
-                      value={entry.category || ""}
+                      aria-label="Categoría del producto" value={entry.category || ""}
                       onChange={(e) =>
                         edit({ ...entry, category: +e.target.value })
                       }
@@ -802,7 +831,7 @@ function Panel() {
                     se guardarán las filas válidas que confirmes.
                   </p>
                   <input
-                    type="file"
+                    type="file" aria-label="Archivo de ventas"
                     accept=".csv,.xlsx"
                     disabled={busy}
                     onChange={(e) => {
@@ -925,7 +954,7 @@ function Panel() {
                   className="filters"
                   onSubmit={submit((p) => request("/report?" + p, filters))}
                 >
-                  <select name="by">
+                  <select name="by" aria-label="Agrupar reporte por">
                     {opts([
                       "month",
                       "year",
@@ -935,7 +964,7 @@ function Panel() {
                       "salespersons",
                     ])}
                   </select>
-                  <select name="format">
+                  <select name="format" aria-label="Formato del reporte">
                     <option>csv</option>
                     <option>xlsx</option>
                     <option>pdf</option>
@@ -1036,11 +1065,11 @@ function Panel() {
               >
                 <input
                   type="email"
-                  placeholder="Correo registrado"
+                  aria-label="Correo registrado" placeholder="Correo registrado"
                   name="email"
                   required
                 />
-                <select name="role">
+                <select name="role" aria-label="Rol de la cuenta">
                   <option>lector</option>
                   <option>editor</option>
                   <option>admin</option>
@@ -1089,6 +1118,9 @@ function Panel() {
   );
 }
 export default function Page() {
+  const [client] = useState(() => new QueryClient({
+    defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
+  }));
   return (
     <QueryClientProvider client={client}>
       <Panel />

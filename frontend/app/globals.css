@@ -398,3 +398,22 @@ p[role="alert"]:not(:empty) {
     white-space: nowrap;
   }
 }
+
+/* Mantener el desplazamiento horizontal dentro de cada tabla. */
+main, article, section, .split > *, .grid2 > *, .stats > *, .filters > * {
+  min-width: 0;
+}
+.scroll { max-width: 100%; }
+:focus-visible { outline-offset: 3px; }
+@media (max-width: 820px) {
+  aside.show { width: min(280px, 90vw); }
+  .filters { flex-wrap: wrap; }
+  .filters label { min-width: 0; }
+  input[type="file"] { width: 100%; }
+}
+@media (max-width: 390px) {
+  .stats { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

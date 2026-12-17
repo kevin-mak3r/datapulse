@@ -83,6 +83,7 @@ jobs = table(
     data(),
     stamp(),
     col("message", default=""),
+    s.Column("dispatch_after", s.DateTime(timezone=True)),
 )
 files = table(
     "import_files",
@@ -112,6 +113,7 @@ runs = table(
     fk("report", "saved_reports"),
     col("status"),
     s.Column("content", s.LargeBinary),
+    s.Column("dispatch_after", s.DateTime(timezone=True)),
     stamp(),
 )
 forecasts = table("forecast_runs", data(), stamp())

@@ -158,11 +158,27 @@ def render(rows, fmt):
 
 @queue.task
 def export_task(i):
+    with engine.connect() as lock:
+        if not lock.scalar(s.text("select pg_try_advisory_lock(:key)"), {"key": -i}):
+            return
+        try:
+            export_pending(i)
+        finally:
+            lock.execute(s.text("select pg_advisory_unlock(:key)"), {"key": -i})
+
+
+def export_pending(i):
     from itertools import chain
 
     try:
         with engine.begin() as c:
-            r = c.execute(s.select(reports).join(runs).where(runs.c.id == i)).one()
+            r = c.execute(
+                s.select(reports)
+                .join(runs)
+                .where(runs.c.id == i, runs.c.status == "PENDING", runs.c.org == reports.c.org)
+            ).one_or_none()
+            if r is None:
+                return
             f = r.data
             q = group(c, r.org, f, f["by"])
             content = render(
@@ -176,6 +192,8 @@ def export_task(i):
             c.execute(
                 runs.update().where(runs.c.id == i).values(status="COMPLETED", content=content)
             )
+    except s.exc.OperationalError:
+        return  # The dispatcher will retry when PostgreSQL is available.
     except Exception:
         with engine.begin() as c:
             c.execute(runs.update().where(runs.c.id == i).values(status="FAILED"))

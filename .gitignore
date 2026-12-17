@@ -32,3 +32,5 @@ docs/ENVIRONMENT_REPORT.md
 *.sql.gz
 *.tar.gz
 *.dpapi
+coverage/
+.coverage*

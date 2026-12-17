@@ -6,7 +6,8 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint app",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "test": "vitest run --coverage"
   },
   "dependencies": {
     "@tailwindcss/postcss": "4",
@@ -22,12 +23,17 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "22",
     "@types/react": "19",
     "@types/react-dom": "19",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "9",
     "eslint-config-next": "16",
+    "jsdom": "^31.3.0",
     "prettier": "^3.10.2",
-    "typescript": "5.9"
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
   }
 }

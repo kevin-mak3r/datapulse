@@ -1,7 +1,9 @@
 name: datapulse06
 services:
   db:
-    image: postgres:17
+    build:
+      context: ./infrastructure/docker
+      dockerfile: postgres.Dockerfile
     environment:
       POSTGRES_DB: datapulse_db
       POSTGRES_USER: datapulse
@@ -14,7 +16,9 @@ services:
       timeout: 3s
       retries: 30
   redis:
-    image: redis:7-alpine
+    build:
+      context: ./infrastructure/docker
+      dockerfile: redis.Dockerfile
     command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?}
     ports: ["127.0.0.1:6386:6379"]
     volumes: ["queue:/data"]
@@ -55,8 +59,18 @@ services:
       interval: 30s
       timeout: 15s
       retries: 5
+  dispatcher:
+    build: ./backend
+    environment: *env
+    depends_on:
+      api: {condition: service_healthy}
+    command: python dispatch.py
+    restart: unless-stopped
   web:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8066/api}
     ports: ["127.0.0.1:3066:3000"]
     depends_on:
       api: {condition: service_healthy}

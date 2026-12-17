@@ -287,12 +287,14 @@ def ingest(self, j):
             finally:
                 lock.execute(s.text("select pg_advisory_unlock(:j)"), {"j": j})
     except Exception as e:
-        if isinstance(e, s.exc.OperationalError) and self.request.retries < 3:
-            raise self.retry(countdown=5)
+        if isinstance(e, s.exc.OperationalError):
+            if self.request.retries < 3:
+                raise self.retry(countdown=5)
+            return  # The dispatcher will republish the unfinished job.
         with engine.begin() as c:
             c.execute(
                 jobs.update()
-                .where(jobs.c.id == j, jobs.c.status != "CANCELLED")
+                .where(jobs.c.id == j, jobs.c.status.in_(("PENDING", "VALIDATING", "PROCESSING")))
                 .values(
                     status="FAILED",
                     message="Revise formato, límites y columnas. " + type(e).__name__,

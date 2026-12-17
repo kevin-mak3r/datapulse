@@ -24,7 +24,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr, Field
 from redis import Redis
 
-from analytics_service import export_task, forecast, query, render, summary
+from analytics_service import forecast, query, render, summary
 from db import engine, queue
 from schema_v1 import (
     audit,
@@ -43,7 +43,7 @@ from schema_v1 import (
     sessions,
     users,
 )
-from worker import fields, frames, ingest
+from worker import fields, frames
 
 app = FastAPI(title="DataPulse", version="1.0")
 api = APIRouter(prefix="/api")
@@ -369,8 +369,7 @@ def change(
         c.execute(jobs.update().where(cond).values(status="PROCESSING", progress=0))
     else:
         check(r.status in ["PENDING", "PROCESSING", "VALIDATING"])
-    c.commit()
-    ingest.delay(j)
+    c.execute(jobs.update().where(cond).values(dispatch_after=None))
     return True
 
 
@@ -450,8 +449,6 @@ def report(
         .returning(reports.c.id)
     )
     i = c.scalar(runs.insert().values(org=u.org, report=rid, status="PENDING").returning(runs.c.id))
-    c.commit()
-    export_task.delay(i)
     return i
 
 
@@ -460,7 +457,7 @@ def listing(u=U, c=DB):
     return rows(
         c,
         s.select(runs.c.id, runs.c.status, runs.c.created, reports.c.data)
-        .join(reports)
+        .join(reports, s.and_(runs.c.report == reports.c.id, runs.c.org == reports.c.org))
         .where(runs.c.org == u.org)
         .order_by(runs.c.id.desc())
         .limit(50),
@@ -470,11 +467,12 @@ def listing(u=U, c=DB):
 @api.get("/reports/{i}")
 def download(i: int, u=U, c=DB):
     r = c.execute(
-        s.select(runs.c.content, reports.c.data)
-        .join(reports)
+        s.select(runs.c.content, runs.c.status, reports.c.data)
+        .join(reports, s.and_(runs.c.report == reports.c.id, runs.c.org == reports.c.org))
         .where(runs.c.org == u.org, runs.c.id == i)
     ).first()
-    check(r and r.content)
+    check(r)
+    check(r.status == "COMPLETED" and r.content is not None, "Reporte aún no disponible", 409)
     return Response(
         bytes(r.content),
         media_type="application/octet-stream",
