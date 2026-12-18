@@ -6,7 +6,15 @@ DataPulse convierte archivos CSV y XLSX en un dashboard de ventas, reportes desc
 
 [Vista móvil](docs/capturas/dashboard-movil.png) · [Vista de importación](docs/capturas/importacion.png) · [Guía de tres minutos](docs/DEMO.md)
 
-## Ejecutar la demo
+## Demo pública
+
+[Explorar la demo estática de DataPulse](https://datapulse-kevin.pages.dev/)
+
+Filtra las ventas ficticias de Andes Retail por sucursal y trimestre, consulta los valores mensuales y descarga el CSV del período. La sección de importación muestra el resultado simulado de tres filas. Todos los cálculos se ejecutan en el navegador.
+
+Cloudflare Pages sirve los archivos de [`portfolio-demo/`](portfolio-demo/) mediante Direct Upload. La demo pública funciona sin cuenta, API, base de datos ni servicios de fondo. La demo local de Docker permite probar la carga real de archivos y generar reportes en CSV, XLSX y PDF.
+
+## Ejecutar la demo local
 
 Con Docker Desktop y PowerShell 7, ejecuta desde la raíz del proyecto:
 

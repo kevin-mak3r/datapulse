@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explora un tablero de ventas de DataPulse con datos ficticios de Andes Retail.">
+  <meta name="theme-color" content="#101b26">
+  <title>DataPulse · Demo de ventas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./demo.css">
+  <script src="./demo.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="masthead">
+    <div class="wrap top">
+      <a class="brand" href="./">Data<span>Pulse</span></a>
+      <nav aria-label="Principal"><a href="#resumen">Resumen</a><a href="#importacion">Importación</a><a href="#reportes">Reportes</a></nav>
+    </div>
+  </header>
+  <main class="wrap" id="contenido" tabindex="-1">
+    <section class="intro" id="resumen" aria-labelledby="titulo">
+      <p class="org">ANDES RETAIL · DEMO DE PORTAFOLIO</p>
+      <h1 id="titulo">Ventas por sucursal</h1>
+      <p>Explora seis meses de ventas ficticias. Los filtros y la descarga funcionan en tu navegador.</p>
+    </section>
+
+    <form class="filters" aria-label="Filtros de ventas">
+      <label for="branch">Sucursal<select id="branch"><option value="all">Todas las sucursales</option><option value="lima">Lima Centro</option><option value="arequipa">Arequipa</option><option value="trujillo">Trujillo</option></select></label>
+      <label for="period">Período<select id="period"><option value="all">Enero a junio 2026</option><option value="q1">Enero a marzo 2026</option><option value="q2">Abril a junio 2026</option></select></label>
+      <button id="reset" type="reset">Restablecer</button>
+    </form>
+    <noscript><p>Activa JavaScript para usar los filtros y descargar los datos ficticios.</p></noscript>
+    <p class="sr-only" id="status" role="status"></p>
+    <dl class="metrics">
+      <div><dt>Ingresos</dt><dd id="revenue">—</dd></div>
+      <div><dt>Ventas</dt><dd id="sales">—</dd></div>
+      <div><dt>Ticket medio</dt><dd id="ticket">—</dd></div>
+    </dl>
+
+    <section class="panel" aria-labelledby="tendencia">
+      <div class="panel-title"><h2 id="tendencia">Ingresos por mes</h2><p>Montos en soles</p></div>
+      <div id="chart" class="bars" aria-hidden="true"></div>
+      <details><summary>Ver valores mensuales</summary>
+        <table>
+          <caption class="sr-only">Ingresos y ventas por mes según los filtros</caption>
+          <thead><tr><th scope="col">Mes</th><th scope="col">Ingresos</th><th scope="col">Ventas</th></tr></thead>
+          <tbody id="monthly"></tbody>
+        </table>
+      </details>
+    </section>
+
+    <div class="workflows">
+      <section class="panel" id="importacion" aria-labelledby="import-title">
+        <h2 id="import-title">Validación de una importación</h2>
+        <p>Revisa el resultado de un archivo de ejemplo. Esta simulación usa tres filas ficticias.</p>
+        <details><summary>Ver resultado de ejemplo</summary>
+          <ul class="validation">
+            <li><strong>Aceptada</strong> · Lima Centro, S/ 129,90</li>
+            <li><strong>Aceptada</strong> · Arequipa, S/ 221,00</li>
+            <li><strong>Rechazada</strong> · Falta la fecha de venta</li>
+          </ul>
+        </details>
+      </section>
+      <section class="panel" id="reportes" aria-labelledby="report-title">
+        <h2 id="report-title">Reporte de ventas</h2>
+        <p>Descarga los ingresos y el número de ventas por mes, con los filtros que tengas activos.</p>
+        <button id="download" class="primary" type="button" disabled>Descargar CSV</button>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap footer">DataPulse · Datos ficticios de Andes Retail</footer>
+</body>
+</html>

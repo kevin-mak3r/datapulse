@@ -1,0 +1,57 @@
+* { box-sizing: border-box; }
+:root { color-scheme: light; font: 100%/1.5 system-ui, sans-serif; color: #142335; background: #f2f6f7; }
+body { margin: 0; }
+a { color: inherit; }
+button, select { font: inherit; }
+button, select, summary { cursor: pointer; }
+:focus-visible { outline: 3px solid #146d73; outline-offset: 4px; }
+.wrap { width: min(72rem, calc(100% - 3rem)); margin-inline: auto; }
+.sr-only, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:focus { position: fixed; z-index: 2; top: .75rem; left: .75rem; background: white; color: #142335; padding: .75rem; }
+.masthead { background: #101b26; color: #f2f8f8; }
+.masthead :focus-visible { outline-color: #64e5bf; }
+.top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 2rem; min-height: 4.5rem; padding-block: .65rem; }
+.brand { text-decoration: none; font-weight: 800; font-size: 1.4rem; letter-spacing: -.04em; }
+.brand span { color: #64e5bf; }
+nav { display: flex; flex-wrap: wrap; gap: .15rem .55rem; }
+nav a { padding: .6rem; border-radius: .35rem; text-decoration: none; }
+nav a:hover { background: #263947; }
+.intro { padding-block: clamp(2rem, 6vw, 4rem) 1.5rem; }
+.org { color: #095d56; font-size: .78rem; font-weight: 800; letter-spacing: .12em; }
+h1, h2, p { margin-block: 0; }
+h1 { font-size: clamp(2rem, 5vw, 4rem); line-height: 1.06; letter-spacing: -.055em; margin-block: .5rem .8rem; }
+h2 { font-size: 1.15rem; line-height: 1.35; }
+p, .footer { color: #485c6b; }
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
+.filters label { display: grid; gap: .3rem; font-size: .9rem; font-weight: 700; }
+select, button { min-height: 2.75rem; padding: .45rem .75rem; border-radius: .5rem; border: 1px solid #7b8f98; color: #142335; background: white; font-weight: 650; }
+button:hover { background: #e2edee; }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-block: 1.35rem 1rem; }
+.metrics div, .panel { border: 1px solid #ccdadd; border-radius: .9rem; background: white; padding: clamp(1rem, 3vw, 1.55rem); }
+.metrics dt { color: #485c6b; font-size: .9rem; font-weight: 650; }
+.metrics dd { margin: .35rem 0 0; color: #10372f; font-size: clamp(1.35rem, 3vw, 2.15rem); font-weight: 790; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.panel-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; }
+.panel-title p { font-size: .88rem; }
+.bars { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(.3rem, 2.6vw, 1.7rem); margin-top: 1.5rem; padding-bottom: .75rem; border-bottom: 1px solid #d4e1e3; }
+.bars.short { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bar { display: grid; grid-template-rows: 8rem 1.75rem; gap: .35rem; text-align: center; color: #435762; font-size: .83rem; font-weight: 650; }
+.track { display: flex; flex-direction: column-reverse; background: #edf5f3; border-radius: .35rem .35rem .1rem .1rem; overflow: hidden; }
+.fill { display: block; background: #087d70; min-height: .15rem; }
+details { margin-top: .65rem; }
+summary { padding-block: .65rem; color: #07574e; font-weight: 700; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { text-align: start; padding: .6rem .3rem; border-bottom: 1px solid #dce7e7; }
+th:not(:first-child), td:not(:first-child) { text-align: end; }
+.workflows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+.workflows p { margin-block: .5rem 1rem; }
+.validation { padding-inline-start: 1.25rem; }
+.primary { background: #075c51; color: white; border-color: #075c51; }
+.primary:hover { background: #09473e; }
+.footer { padding-block: 1.75rem 2.5rem; font-size: .85rem; }
+@media (max-width: 40rem) {
+  .wrap { width: calc(100% - 2rem); }
+  .workflows, .metrics { grid-template-columns: 1fr; gap: .65rem; }
+  .filters label, select { width: 100%; }
+  .top { gap: .2rem; }
+  nav a { padding-inline: .4rem; }
+}
