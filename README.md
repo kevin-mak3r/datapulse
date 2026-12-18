@@ -1,33 +1,33 @@
-# DataPulse · Inteligencia comercial
+# DataPulse
 
-Panel local de ventas en soles para varias organizaciones. La demo contiene 3.806 tickets ficticios entre enero de 2025 y noviembre de 2026. El panel calcula ingresos, volumen y ticket medio sobre PostgreSQL.
+DataPulse convierte archivos CSV y XLSX en un dashboard de ventas, reportes descargables y pronósticos. La demo de **Andes Retail** contiene **3.806 ventas ficticias** en soles. Sirve para mostrar el recorrido completo, desde la validación de un archivo hasta la consulta de indicadores por sucursal.
 
-## Entrar en la demo
+![Dashboard de DataPulse con ingresos, ventas y filtros](docs/capturas/dashboard.png)
 
-Desde PowerShell 7, con Docker Desktop iniciado:
+[Vista móvil](docs/capturas/dashboard-movil.png) · [Vista de importación](docs/capturas/importacion.png) · [Guía de tres minutos](docs/DEMO.md)
+
+## Ejecutar la demo
+
+Con Docker Desktop y PowerShell 7, ejecuta desde la raíz del proyecto:
 
 ```powershell
-cd D:\Repositorio\OWN-PROYECT\06-DataPulse
-./scripts/start.ps1
-./scripts/demo.ps1
+./scripts/recruiter-demo.ps1 -CopiarClave
 ```
 
-Si los servicios ya están saludables basta el último comando para copiar la contraseña local. Abre [DataPulse](http://localhost:3066), selecciona Iniciar sesión, escribe **demo@datapulse.pe** y pega la contraseña. También puedes consultar DEMO_PASSWORD en .env. No compartas ese archivo. [API interactiva](http://localhost:8066/docs) · [Salud](http://localhost:8066/api/health).
+Abre [la demo local](http://localhost:3069/) y entra como `demo@datapulse.pe` con la clave del portapapeles. El script usa contenedores y volúmenes propios, y genera la clave fuera del repositorio.
 
-## Primera práctica
+1. En **Resumen**, filtra por mes y sucursal y compara los ingresos.
+2. En **Importaciones**, carga [la muestra con incidencias](database/samples/errores.xlsx), valida el mapeo y descarga el detalle de los errores.
+3. En **Reportes**, agrupa las ventas por sucursal y descarga CSV, XLSX o PDF.
 
-1. Registra otra cuenta para crear una organización vacía. Abre Importaciones y elige database/samples/errores.xlsx. Comprueba las nueve asignaciones y valida.
-2. Revisa cuatro errores y descarga el CSV de incidencias. Confirma las dos filas válidas. El estado pasa a COMPLETED.
-3. En Resumen comprueba S/ 350,90 en dos ventas. Filtra hasta 2026-12-01 para ver S/ 251,00. Genera un reporte por sucursal y descárgalo.
-4. Vuelve a cargar ventas.csv en esa cuenta. Sus dos referencias ya existen. En la demo, calcula un pronóstico con el historial completo.
+Para trabajar con la instancia de desarrollo usa [la guía de instalación](docs/SETUP.md). Si conservas un volumen Debian previo, consulta [la migración de PostgreSQL](docs/POSTGRESQL_GUIDE.md).
 
-## Guía de lectura
+## Arquitectura y pruebas
 
-- [Instalación](docs/SETUP.md) · [Entorno](docs/ENVIRONMENT_REPORT.md) · [Estado y pruebas](PROJECT_STATUS.md)
-- [Arquitectura](docs/ARCHITECTURE.md) · [Decisiones](docs/TECHNICAL_DECISIONS.md) · [API](docs/API.md)
-- [Python](docs/PYTHON_FUNDAMENTALS.md) · [FastAPI](docs/FASTAPI_LEARNING_GUIDE.md) · [SQLAlchemy](docs/SQLALCHEMY_GUIDE.md) · [Alembic](docs/ALEMBIC_GUIDE.md)
-- [Base de datos](docs/DATABASE.md) · [SQL](docs/POSTGRESQL_GUIDE.md) · [DBeaver](docs/DBEAVER_GUIDE.md)
-- [Pandas](docs/PANDAS_GUIDE.md) · [Importación](docs/DATA_PROCESSING_GUIDE.md) · [Celery](docs/CELERY_REDIS_GUIDE.md)
-- [Azure](docs/AZURE_FUNDAMENTALS.md) · [Presupuesto y despliegue](docs/AZURE_DEPLOYMENT_GUIDE.md) · [CI/CD](docs/CI_CD_GUIDE.md)
+- **Next.js y React** muestran indicadores y gestionan los flujos de importación.
+- **FastAPI y PostgreSQL** aplican el aislamiento por organización y conservan las ventas, los archivos y el estado de cada trabajo.
+- **Redis, Celery y el dispatcher** ejecutan los trabajos en segundo plano. El estado guardado en PostgreSQL permite recuperar tareas interrumpidas.
 
-Usa `docker compose stop` para detener el proyecto sin borrar los volúmenes. El entorno de desarrollo es local. Los flujos de Azure requieren aprobación expresa.
+[Diagramas y decisiones](docs/ARCHITECTURE.md) · [Contrato de la API](docs/API.md) · [Revisión de seguridad](docs/SECURITY.md) · [Comparación de alojamiento](docs/HOSTING.md)
+
+La [CI](.github/workflows/ci.yml) ejecuta análisis estático, pruebas de frontend y backend, compilaciones, Docker local de prueba y validación de Bicep. La prueba local de carga confirmó una importación de 100.000 filas sin incidencias. La prueba de lectura sostenida completó 1.080 consultas en tres minutos con seis clientes y una latencia p95 de 203 ms. [Cómo repetir las pruebas](docs/CI_CD_GUIDE.md)

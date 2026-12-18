@@ -364,6 +364,18 @@ function Panel() {
   const cat = u.catalog,
     admin = u.role === "admin",
     write = u.role !== "lector";
+  const period = [filters.start, filters.end].filter(Boolean).join(" — ");
+  function selectMonth(month: string) {
+    const [year, number] = month.split("-").map(Number);
+    const end = new Date(Date.UTC(year, number, 0)).toISOString().slice(0, 10);
+    filter({ ...filters, start: month + "-01", end });
+    paginate(0);
+    predict(undefined);
+  }
+  function selectCatalogItem(key: string, name: string) {
+    const item = cat[key]?.find((row: Row) => row.name === name);
+    if (item) apply(key, String(item.id));
+  }
   const change = (id: number, a: string) =>
     act(async () => {
       await request("/jobs/" + id + "/" + a, a === "validate" ? map : {});
@@ -447,8 +459,12 @@ function Panel() {
           </button>
         </header>
         <article>
-          <div className="line">
-            <h1>{tab === "home" ? "Resumen comercial" : names[tab]}</h1>
+          <div className={tab === "home" ? "line dashboard-heading" : "line"}>
+            <div>
+              {tab === "home" && <p className="dashboard-workspace">{u.name}</p>}
+              <h1>{tab === "home" ? "Resumen comercial" : names[tab]}</h1>
+              {tab === "home" && <p className="dashboard-period">{period || "Todo el histórico"} · PEN</p>}
+            </div>
             {write && tab !== "imports" && (
               <button className="primary" onClick={() => nav("imports")}>
                 <UploadCloud />
@@ -506,7 +522,7 @@ function Panel() {
           )}
           {tab === "home" && m && (
             <>
-              <div className="stats">
+              <div className="stats dashboard-stats" aria-label="Indicadores de ventas">
                 {[
                   money(+m.total),
                   m.tickets.toLocaleString("es-PE"),
@@ -551,7 +567,7 @@ function Panel() {
                 </section>
               ) : (
                 <>
-                  <div className="split">
+                  <div className="split dashboard-charts">
                     <section>
                       <div className="line">
                         <h2>Ingresos por mes</h2>
@@ -568,19 +584,7 @@ function Panel() {
                             income: +r.income,
                           }))}
                           onClick={(e) => {
-                            if (e.activeLabel) {
-                              const d = String(e.activeLabel);
-                              filter({
-                                ...filters,
-                                start: d + "-01",
-                                end: new Date(
-                                  Date.UTC(+d.slice(0, 4), +d.slice(5), 0),
-                                )
-                                  .toISOString()
-                                  .slice(0, 10),
-                              });
-                              predict(undefined);
-                            }
+                            if (e.activeLabel) selectMonth(String(e.activeLabel));
                           }}
                         >
                           <defs>
@@ -628,7 +632,18 @@ function Panel() {
                           />
                         </AreaChart>
                       </ResponsiveContainer>
-                      <span>Selecciona un mes para filtrar el panel.</span>
+                      <details className="chart-data">
+                        <summary>Ver valores mensuales</summary>
+                        <Table
+                          heads={["Mes", "Ingresos"]}
+                          rows={m.month.map((row: Row) => [
+                            <button key={row.name} onClick={() => selectMonth(row.name)}>
+                              {row.name}
+                            </button>,
+                            money(+row.income),
+                          ])}
+                        />
+                      </details>
                     </section>
                     <section>
                       <h2>Ingresos por sucursal</h2>
@@ -644,16 +659,7 @@ function Panel() {
                             outerRadius={77}
                             paddingAngle={3}
                             stroke="none"
-                            onClick={(r) =>
-                              apply(
-                                "branches",
-                                String(
-                                  cat.branches.find(
-                                    (b: Row) => b.name === r.name,
-                                  ).id,
-                                ),
-                              )
-                            }
+                            onClick={(row) => selectCatalogItem("branches", row.name)}
                           >
                             {m.branches.map((r: Row, i: number) => (
                               <Cell key={r.name} fill={colors[i % 7]} />
@@ -663,13 +669,16 @@ function Panel() {
                         </PieChart>
                       </ResponsiveContainer>
                       {m.branches.map((r: Row, i: number) => (
-                        <div className="legend" key={r.name}>
-                          <i style={{ background: colors[i % 7] }} />
-                          {r.name}
-                          <strong>
-                            {((+r.income * 100) / +m.total).toFixed(1)}%
-                          </strong>
-                        </div>
+                        <button
+                          className="legend branch-legend"
+                          key={r.name}
+                          onClick={() => selectCatalogItem("branches", r.name)}
+                          aria-label={r.name + ": " + money(+r.income) + ". Filtrar sucursal"}
+                        >
+                          <i aria-hidden="true" style={{ background: colors[i % 7] }} />
+                          <span>{r.name}</span>
+                          <strong>{+m.total ? ((+r.income * 100) / +m.total).toFixed(1) : 0}%</strong>
+                        </button>
                       ))}
                     </section>
                   </div>
