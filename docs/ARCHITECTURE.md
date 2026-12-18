@@ -12,4 +12,4 @@ PostgreSQL conserva el estado pendiente de las importaciones y los reportes. El 
 
 La validación interrumpida vuelve a procesar el archivo. La confirmación continúa desde el siguiente lote sin confirmar, porque las ventas y el avance se guardan en la misma transacción. Un reporte terminado conserva su contenido si la tarea se entrega de nuevo. Un error permanente se registra como FAILED y requiere corregir el problema antes de solicitar el trabajo otra vez.
 
-En Compose, revisa el servicio dispatcher junto con la API y el worker. La plantilla de Azure todavía requiere incorporar ese proceso antes de usar esta arquitectura fuera de local.
+En Compose, revisa el servicio dispatcher junto con la API y el worker. La [plantilla de Azure](AZURE.md) incluye los tres procesos, Azure Managed Redis y un job separado para las migraciones.
