@@ -1,6 +1,6 @@
 # DataPulse
 
-DataPulse convierte archivos CSV y XLSX en un dashboard de ventas, reportes descargables y pronósticos. La demo de **Andes Retail** contiene **3.806 ventas ficticias** en soles. Sirve para mostrar el recorrido completo, desde la validación de un archivo hasta la consulta de indicadores por sucursal.
+DataPulse convierte archivos CSV y XLSX en un dashboard de ventas, reportes descargables y pronósticos. La demo local de **Andes Retail** contiene **3.806 ventas ficticias** en soles. Sirve para mostrar el recorrido completo, desde la validación de un archivo hasta la consulta de indicadores por sucursal.
 
 ![Dashboard de DataPulse con ingresos, ventas y filtros](docs/capturas/dashboard.png)
 
@@ -39,6 +39,7 @@ Para trabajar con la instancia de desarrollo usa [la guía de instalación](docs
 [Diagramas y decisiones](docs/ARCHITECTURE.md) · [Contrato de la API](docs/API.md) · [Revisión de seguridad](docs/SECURITY.md) · [Comparación de alojamiento](docs/HOSTING.md)
 
 La [CI](.github/workflows/ci.yml) ejecuta análisis estático, pruebas de frontend y backend, compilaciones, Docker local de prueba y validación de Bicep. La prueba local de carga confirmó una importación de 100.000 filas sin incidencias. La prueba de lectura sostenida completó 1.080 consultas en tres minutos con seis clientes y una latencia p95 de 203 ms. [Cómo repetir las pruebas](docs/CI_CD_GUIDE.md)
+
 ## Licencia
 
 El código original de DataPulse se publica bajo la [licencia MIT](LICENSE).
