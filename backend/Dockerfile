@@ -1,8 +1,8 @@
-FROM python:3.12-slim-trixie
+FROM python:3.12-alpine3.25
 WORKDIR /app
-RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+RUN apk upgrade --no-cache && adduser -D pulse
 COPY requirements.lock .
-RUN pip install --no-cache-dir -r requirements.lock && useradd -m pulse
+RUN pip install --no-cache-dir -r requirements.lock
 COPY . .
 USER pulse
 EXPOSE 8000
