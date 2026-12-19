@@ -46,10 +46,8 @@ Presupuesta aparte la ingesta facturable de logs, consultas DNS, bytes procesado
 
 ## Demo funcional de portafolio en Azure
 
-El punto de entrada `portfolio:app` sirve la página y la API desde el mismo dominio. La demo admite el CSV ficticio que se descarga en la página, aplica el procesador habitual y calcula el reporte con PostgreSQL. Cada importación usa una organización temporal dentro de una transacción que se revierte al devolver el reporte. El acceso público queda limitado a la muestra incluida.
+La demo pública usa Azure Static Web Apps Free con una función HTTP administrada en Node.js 22. La página y la API comparten origen. La función procesa el CSV de ejemplo a través del controlador HTTP de Neon y obtiene el reporte con PostgreSQL. Los datos de cada importación pasan por una tabla temporal que PostgreSQL elimina al finalizar la transacción.
 
-La demo usa Azure Static Web Apps Free, con Python 3.11 en una función HTTP administrada y PostgreSQL en Neon Free. La página y la API comparten origen. La aplicación guarda `PORTFOLIO_DEMO=1` y `DATABASE_URL` en su configuración de servidor. La configuración administrada de Python usa PYTHON_ISOLATE_WORKER_DEPENDENCIES=1. La conexión exige TLS con verificación del certificado y la base de demo tiene las migraciones de Alembic aplicadas.
+La configuración de Azure requiere `PORTFOLIO_DEMO=1` y la conexión `DATABASE_URL` de un proyecto exclusivo en Neon Free. La conexión se guarda en el servidor. Empaqueta la demo con `./scripts/package-azure-portfolio.ps1 -Destination <carpeta-nueva>`. Publica las carpetas `site` y `api` con el cliente oficial de Static Web Apps. Omite la compilación del sitio y habilita la compilación de la API, o instala sus dependencias con `npm ci` antes de cargar el paquete. El token de despliegue queda fuera del repositorio.
 
-Para preparar un paquete a partir de un commit, ejecuta `./scripts/package-azure-portfolio.ps1 -Destination <carpeta-nueva>`. Publica las carpetas `site` y `api` con el cliente oficial de Static Web Apps. Omite la compilación del sitio y habilita la compilación de la API. El paquete se genera desde Git y el token de despliegue se proporciona fuera del repositorio.
-
-La demo usa una conexión a la base a la vez y limita las importaciones para ajustarse al uso de portafolio. El entorno de Docker conserva la API y sus procesos en segundo plano.
+La versión de Docker mantiene la API completa en Python con Redis y sus procesos en segundo plano.

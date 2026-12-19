@@ -1,6 +1,0 @@
-azure-functions==1.24.0
-fastapi==0.165.2
-SQLAlchemy==2.1.10
-psycopg[binary]==3.3.10
-celery==5.7.0
-python-dotenv==1.2.4

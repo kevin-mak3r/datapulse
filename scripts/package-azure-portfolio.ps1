@@ -11,15 +11,16 @@ if (Test-Path -LiteralPath $destinationPath) {
 }
 
 New-Item -ItemType Directory -Path $destinationPath | Out-Null
-$archive = Join-Path $destinationPath 'backend.zip'
+$archive = Join-Path $destinationPath 'sample-site.zip'
 $api = Join-Path $destinationPath 'api'
 $site = Join-Path $destinationPath 'site'
 $overlay = Join-Path $repo 'infrastructure/azure/portfolio'
 
-git -C $repo archive --format=zip --output=$archive HEAD:backend
-if ($LASTEXITCODE) { throw 'No se pudo empaquetar backend desde Git.' }
-Expand-Archive -LiteralPath $archive -DestinationPath $api
-New-Item -ItemType Directory -Path $site | Out-Null
-Copy-Item -Path "$api/portfolio/*", "$overlay/site/*" -Destination $site
+git -C $repo archive --format=zip --output=$archive HEAD:backend/portfolio
+if ($LASTEXITCODE) { throw 'No se pudo empaquetar la interfaz desde Git.' }
+Expand-Archive -LiteralPath $archive -DestinationPath $site
+New-Item -ItemType Directory -Path $api | Out-Null
+Copy-Item -Path "$overlay/site/*" -Destination $site
+Copy-Item -LiteralPath "$site/ventas.csv" -Destination $api
 Copy-Item -Path "$overlay/api/*" -Destination $api -Recurse -Force
 Remove-Item -LiteralPath $archive
