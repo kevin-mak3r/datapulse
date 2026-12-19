@@ -48,6 +48,8 @@ Presupuesta aparte la ingesta facturable de logs, consultas DNS, bytes procesado
 
 El punto de entrada `portfolio:app` sirve la página y la API desde el mismo dominio. La demo admite el CSV ficticio que se descarga en la página, aplica el procesador habitual y calcula el reporte con PostgreSQL. Cada importación usa una organización temporal dentro de una transacción que se revierte al devolver el reporte. El acceso público queda limitado a la muestra incluida.
 
-Para alojar la demo, usa Azure App Service F1 en Linux y una base PostgreSQL exclusiva para DataPulse en Neon Free. La configuración de App Service requiere `PORTFOLIO_DEMO=1` y `DATABASE_URL` guardado como secreto de aplicación. Usa TLS con verificación de certificado. Empaqueta el contenido de `backend/` con una copia de `requirements.lock` llamada `requirements.txt`, aplica `alembic upgrade head` en la base de demo y arranca `uvicorn portfolio:app --host 0.0.0.0 --port 8000`.
+La demo usa Azure Static Web Apps Free, con Python 3.11 en una función HTTP administrada y PostgreSQL en Neon Free. La página y la API comparten origen. La aplicación guarda `PORTFOLIO_DEMO=1` y `DATABASE_URL` en su configuración de servidor. La conexión exige TLS con verificación del certificado y la base de demo tiene las migraciones de Alembic aplicadas.
+
+Para preparar un paquete a partir de un commit, ejecuta `./scripts/package-azure-portfolio.ps1 -Destination <carpeta-nueva>`. Publica las carpetas `site` y `api` con el cliente oficial de Static Web Apps. Omite la compilación del sitio y habilita la compilación de la API. El paquete se genera desde Git y el token de despliegue se proporciona fuera del repositorio.
 
 La demo usa una conexión a la base a la vez y limita las importaciones para ajustarse al uso de portafolio. El entorno de Docker conserva la API y sus procesos en segundo plano.
