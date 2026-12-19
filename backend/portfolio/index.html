@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DataPulse · Demo de importación</title>
+  <link rel="stylesheet" href="/demo.css">
+  <script src="/demo.js" defer></script>
+</head>
+<body>
+  <main>
+    <p class="brand">DataPulse</p>
+    <h1>Importación de ventas</h1>
+    <p>Importa el CSV de Andes Retail y genera un reporte con los totales calculados en PostgreSQL. La demo usa ventas ficticias y descarta los cambios al terminar.</p>
+    <a href="/ventas.csv">Descargar CSV de ejemplo</a>
+    <form>
+      <label for="file">Archivo de ejemplo</label>
+      <input type="file" id="file" accept=".csv,text/csv" required>
+      <button>Importar ventas</button>
+    </form>
+    <p id="status" role="status"></p>
+    <section id="result" aria-labelledby="result-title" hidden>
+      <h2 id="result-title">Resultado</h2>
+      <dl><dt>Ventas importadas</dt><dd id="sales"></dd><dt>Ingresos</dt><dd id="total"></dd></dl>
+      <a id="report" download="datapulse-reporte.csv">Descargar reporte CSV</a>
+    </section>
+  </main>
+</body>
+</html>
