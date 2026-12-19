@@ -8,6 +8,10 @@ DataPulse convierte archivos CSV y XLSX en un dashboard de ventas, reportes desc
 
 ## Demo pública
 
+[Probar la importación real en Azure](https://gentle-hill-083b0c31e.4.azurestaticapps.net/)
+
+Descarga la muestra de ventas, impórtala y genera un reporte CSV con totales calculados en PostgreSQL. La demo acepta el archivo de ejemplo y revierte los datos al finalizar.
+
 [Explorar la demo estática de DataPulse](https://datapulse-kevin.pages.dev/)
 
 Filtra las ventas ficticias de Andes Retail por sucursal y trimestre, consulta los valores mensuales y descarga el CSV del período. La sección de importación muestra el resultado simulado de tres filas. Todos los cálculos se ejecutan en el navegador.

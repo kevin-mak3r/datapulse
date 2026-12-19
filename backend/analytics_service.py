@@ -2,10 +2,7 @@ from datetime import date
 from decimal import Decimal
 from io import BytesIO
 
-import pandas as pd
 import sqlalchemy as s
-from fpdf import FPDF
-from openpyxl import Workbook
 
 from db import engine, queue
 from schema_v1 import catalog, errors, jobs, reports, runs
@@ -63,6 +60,8 @@ def group(c, o, f, key):
 
 
 def summary(c, o, f):
+    import pandas as pd
+
     # Tras una carga, las estadísticas de filas por organización pueden estar desactualizadas.
     c.execute(s.text("SET LOCAL enable_nestloop = off"))
     total, n = c.execute(query(o, f, money, s.func.count(s.distinct(a.c.id)))).one()
@@ -97,6 +96,8 @@ def summary(c, o, f):
 
 
 def forecast(c, o, f):
+    import pandas as pd
+
     rows = c.execute(group(c, o, f, "month")).all()
     if len(rows) < 7 or len(pd.period_range(rows[0].name, rows[-1].name, freq="M")) != len(rows):
         return None
@@ -122,9 +123,13 @@ def safe(v):
 def render(rows, fmt):
     out = BytesIO()
     if fmt == "xlsx":
+        from openpyxl import Workbook
+
         wb = Workbook(write_only=True)
         sheet = wb.create_sheet("Ventas")
     elif fmt == "pdf":
+        from fpdf import FPDF
+
         pdf = FPDF()
         pdf.add_page()
         pdf.set_font("Helvetica", size=10)
@@ -148,6 +153,8 @@ def render(rows, fmt):
         else:
             writer.writerow(line)
     if fmt == "xlsx":
+        from openpyxl import Workbook
+
         wb.save(out)
     elif fmt == "pdf":
         return bytes(pdf.output())

@@ -6,9 +6,7 @@ from io import BytesIO
 from itertools import islice
 from zipfile import ZipFile
 
-import pandas as pd
 import sqlalchemy as s
-from openpyxl import load_workbook
 from sqlalchemy.dialects.postgresql import insert
 
 from db import engine, queue
@@ -30,6 +28,8 @@ limit = int(os.getenv("MAX_ROWS", "100000"))
 
 
 def frames(raw, name, preview=False):
+    import pandas as pd
+
     buf = BytesIO(raw)
     if name.lower().endswith(".csv"):
         if b"\0" in raw or raw.startswith(b"PK"):
@@ -58,6 +58,8 @@ def frames(raw, name, preview=False):
         if preview:
             yield pd.read_excel(buf, engine="openpyxl", dtype=str, nrows=6, keep_default_na=False)
             return
+        from openpyxl import load_workbook
+
         wb = load_workbook(buf, read_only=True, keep_links=False)
         try:
             rows = wb.worksheets[0].iter_rows()

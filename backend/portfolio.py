@@ -1,5 +1,6 @@
 """Public, sample-only demonstration with an isolated PostgreSQL transaction."""
 
+import csv
 import os
 from pathlib import Path
 from threading import Lock
@@ -10,10 +11,10 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, Response
 
-from analytics_service import render, summary
+from analytics_service import group, render
 from db import engine
 from schema_v1 import orgs
-from worker import clean, fields, frames, persist
+from worker import clean, fields, persist
 
 if os.getenv("PORTFOLIO_DEMO") != "1":
     raise RuntimeError("This entry point requires PORTFOLIO_DEMO=1")
@@ -75,9 +76,9 @@ def import_sales():
         if now < next_import:
             raise HTTPException(429, "Espera unos segundos entre importaciones.")
         next_import = now + 3
-        frame = next(frames(sample, "ventas.csv"))
-        rows = frame.to_dict("records")
-        if list(frame.columns) != fields or not rows or any(clean(row, 10) for row in rows):
+        reader = csv.DictReader(sample.decode("utf-8-sig").splitlines())
+        rows = list(reader)
+        if reader.fieldnames != fields or not rows or any(clean(row, 10) for row in rows):
             raise RuntimeError("Invalid demo fixture")
         with engine.connect() as connection, connection.begin() as transaction:
             connection.execute(s.text("SET LOCAL statement_timeout = '5s'"))
@@ -85,13 +86,17 @@ def import_sales():
                 orgs.insert().values(name="Andes Retail · Demo").returning(orgs.c.id)
             )
             persist(connection, org, rows)
-            metrics = summary(connection, org, {})
+            monthly = connection.execute(group(connection, org, {}, "month")).all()
             report = render(
-                [["Mes", "Ingresos PEN"], *[(row["name"], row["income"]) for row in metrics["month"]]],
+                [["Mes", "Ingresos PEN"], *[(row.name, row.income) for row in monthly]],
                 "csv",
             ).decode("utf-8-sig")
             transaction.rollback()
-        return {"sales": metrics["tickets"], "total": metrics["total"], "report": report}
+        return {
+            "sales": sum(row.tickets for row in monthly),
+            "total": str(sum(row.income for row in monthly)),
+            "report": report,
+        }
     finally:
         gate.release()
 

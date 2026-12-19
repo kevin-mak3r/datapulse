@@ -48,7 +48,7 @@ Presupuesta aparte la ingesta facturable de logs, consultas DNS, bytes procesado
 
 El punto de entrada `portfolio:app` sirve la página y la API desde el mismo dominio. La demo admite el CSV ficticio que se descarga en la página, aplica el procesador habitual y calcula el reporte con PostgreSQL. Cada importación usa una organización temporal dentro de una transacción que se revierte al devolver el reporte. El acceso público queda limitado a la muestra incluida.
 
-La demo usa Azure Static Web Apps Free, con Python 3.11 en una función HTTP administrada y PostgreSQL en Neon Free. La página y la API comparten origen. La aplicación guarda `PORTFOLIO_DEMO=1` y `DATABASE_URL` en su configuración de servidor. La conexión exige TLS con verificación del certificado y la base de demo tiene las migraciones de Alembic aplicadas.
+La demo usa Azure Static Web Apps Free, con Python 3.11 en una función HTTP administrada y PostgreSQL en Neon Free. La página y la API comparten origen. La aplicación guarda `PORTFOLIO_DEMO=1` y `DATABASE_URL` en su configuración de servidor. La configuración administrada de Python usa PYTHON_ISOLATE_WORKER_DEPENDENCIES=1. La conexión exige TLS con verificación del certificado y la base de demo tiene las migraciones de Alembic aplicadas.
 
 Para preparar un paquete a partir de un commit, ejecuta `./scripts/package-azure-portfolio.ps1 -Destination <carpeta-nueva>`. Publica las carpetas `site` y `api` con el cliente oficial de Static Web Apps. Omite la compilación del sitio y habilita la compilación de la API. El paquete se genera desde Git y el token de despliegue se proporciona fuera del repositorio.
 
